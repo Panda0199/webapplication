@@ -1,17 +1,29 @@
 package ee.mainor.level1;
 
+import javax.persistence.*;
+
+@Entity
+@Table(name = "game")
 public class Game {
-    private final long id;
-    private final int secretNumber;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "secret_number")
+    private int secretNumber;
+
     private int attempts;
 
-    public Game(long id, int secretNumber) {
-        this.id = id;
+    public Game() {
+    }
+
+    public Game(int secretNumber) {
         this.secretNumber = secretNumber;
         this.attempts = 0;
     }
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
@@ -24,6 +36,6 @@ public class Game {
     }
 
     public void increaseAttempts() {
-        attempts++;
+        this.attempts++;
     }
 }

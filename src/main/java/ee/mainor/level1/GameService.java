@@ -2,40 +2,46 @@ package ee.mainor.level1;
 
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class GameService {
 
-    private final Map<Long, Game> games = new ConcurrentHashMap<>();
-    private final AtomicLong nextId = new AtomicLong(1);
+    private final GameRepository gameRepository;
     private final Random random = new Random();
 
+    public GameService(GameRepository gameRepository) {
+        this.gameRepository = gameRepository;
+    }
+
     public long createGame() {
-        long gameId = nextId.getAndIncrement();
         int secretNumber = random.nextInt(100) + 1;
-        games.put(gameId, new Game(gameId, secretNumber));
-        return gameId;
+        Game game = new Game(secretNumber);
+        gameRepository.save(game);
+        return game.getId();
     }
 
     public String guess(long gameId, int number) {
-        Game game = games.get(gameId);
+        Optional<Game> optionalGame = gameRepository.findById(gameId);
 
-        if (game == null) {
+        if (optionalGame.isEmpty()) {
             return "Game not found";
         }
 
+        Game game = optionalGame.get();
         game.increaseAttempts();
 
-        if (number > game.getSecretNumber()) {
-            return "Nr is smaller";
-        } else if (number < game.getSecretNumber()) {
-            return "Nr is bigger";
+        String result;
+        if (game.getSecretNumber() < number) {
+            result = "Nr is smaller";
+        } else if (game.getSecretNumber() > number) {
+            result = "Nr is bigger";
         } else {
-            return "Correct, it took you " + game.getAttempts() + " times";
+            result = "Correct, it took you " + game.getAttempts() + " times";
         }
+
+        gameRepository.save(game);
+        return result;
     }
 }
