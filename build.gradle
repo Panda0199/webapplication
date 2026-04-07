@@ -1,40 +1,37 @@
 plugins {
     id 'java'
+    id 'org.springframework.boot' version '2.7.18'
+    id 'io.spring.dependency-management' version '1.1.4'
 }
 
-group 'ee.mainor'
-version '1.0-SNAPSHOT'
+group = 'ee.mainor'
+version = '1.0-SNAPSHOT'
 
-description = """java-zero-to-hero"""
-
-targetCompatibility = "${java_version}"
-sourceCompatibility = "${java_version}"
-compileJava.options.encoding = 'UTF-8'
+java {
+    sourceCompatibility = '17'
+}
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter-api', version: "${junit_version}"
-    testRuntimeOnly group: 'org.junit.jupiter', name: 'junit-jupiter-engine', version: "${junit_version}"
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // DATABASE
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.postgresql:postgresql'
+
+    // LIQUIBASE
+    implementation 'org.liquibase:liquibase-core'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
 }
 
 test {
     useJUnitPlatform()
-
-    testLogging {
-        events "passed", "skipped", "failed" //, "standardOut", "standardError"
-
-        showExceptions true
-        exceptionFormat "full"
-        showCauses true
-        showStackTraces true
-
-        showStandardStreams = false
-    }
 }
 
-wrapper {
-    gradleVersion = "${gradle_wrapper_version}"
+springBoot {
+    mainClass = 'ee.mainor.Application'
 }
