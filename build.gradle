@@ -31,6 +31,7 @@ dependencies {
 test {
     useJUnitPlatform()
 }
+
 springBoot {
     mainClass = 'ee.mainor.Application'
 }
